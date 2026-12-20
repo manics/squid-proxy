@@ -13,9 +13,36 @@ env:
   PLATFORMS: linux/amd64,linux/arm64
 
 jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: build
+        run: |
+          docker build -t squid-proxy:test .
+
+      - name: test
+        run: |
+          docker run -d --name proxy \
+            -v "$PWD/allowlist.txt:/etc/squid/allowlist.txt:ro" \
+            -p 3128:3128 \
+            squid-proxy:test
+          ./ci/test.sh
+
+      - name: logs
+        if: always()
+        run: docker logs proxy
+
   container:
     name: Container
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    needs:
+      - test
     permissions:
       contents: read
       packages: write

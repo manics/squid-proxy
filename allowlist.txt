@@ -1,0 +1,4 @@
+# example.org: Domain only
+# .example.org: Domain and subdomains
+
+.example.org
